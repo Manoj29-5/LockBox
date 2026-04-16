@@ -1,0 +1,14 @@
+paho-mqtt
+firebase-admin
+bcrypt
+qrcode[pil]
+schedule
+flask
+requests
+opencv-python-headless
+picamera2
+sense-hat
+mfrc522
+pigpio
+RPi.GPIO
+pytest
