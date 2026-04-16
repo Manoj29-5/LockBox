@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Smart Lockbox - Dashboard</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #0f1a2c;
+            font-family: Arial, sans-serif;
+            color: white;
+        }
+
+        /* HEADER */
+        .header {
+            background: #0e1b2d;
+            height: 60px;
+            flex-shrink: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 34px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .logo-icon {
+            width: 36px; height: 36px;
+            background: #2f4c82;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px;
+        }
+
+        /* NAV MENU */
+        .nav-menu {
+            display: flex;
+            gap: 32px;
+            font-size: 15px;
+        }
+
+        .nav-menu, .username {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            font-size: 14px;
+        }
+        .nav-item {
+            color: #d7d7d7;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .nav-item:hover { opacity: 0.7; }
+        .nav-item.active { color: white; border-bottom: 2px solid #5b9bd5; }
+        .nav-logout {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            background: #a62e2e;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+        .nav-logout:hover { background: #c0392b; }
+
+        .action-btn {
+            width: 100%;
+            padding: 18px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 18px;
+            margin-top: 10px;
+        }
+ 
+        /* PAGE CONTENT */
+        .content {
+            padding: 32px;
+        }
+
+        /* ALERT BOX */
+        .alert-box {
+            background: #8b1f1f;
+            padding: 22px;
+            border-radius: 14px;
+            margin-bottom: 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .alert-text {
+            font-size: 16px;
+        }
+
+        .alert-sub {
+            opacity: 0.75;
+            font-size: 14px;
+        }
+
+        .alert-btn {
+            background: #143a57;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* BLOCKS */
+        .block-row {
+            display: flex;
+            gap: 28px;
+            margin-bottom: 30px;
+        }
+
+        .block {
+            flex: 1;
+            background: rgba(255,255,255,0.06);
+            padding: 24px;
+            border-radius: 15px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+        }
+
+        .block-title {
+            font-size: 20px;
+            margin-bottom: 18px;
+            font-weight: 600;
+        }
+
+        /* LOCK STATE */
+        .lock-state-box {
+            background: rgba(255,255,255,0.08);
+            padding: 16px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 16px;
+        }
+
+        .state-badge {
+            background: #2f4c82;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        /* QUICK ACTIONS */
+        .action-btn {
+            width: 100%;
+            padding: 18px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 18px;
+            margin-top: 10px;
+        }
+
+        /* ACCESS LOG TABLE */
+        table {
+            width: 100%;
+            margin-top: 12px;
+            border-collapse: collapse;
+            font-size: 15px;
+        }
+
+        th {
+            text-align: left;
+            padding-bottom: 12px;
+            opacity: 0.8;
+        }
+
+        td {
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .label {
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .label-granted {
+            background: #2f4c82;
+        }
+
+        .label-denied {
+            background: #a62e2e;
+        }
+        
+        .empty-msg {
+            opacity: 0.5;
+            padding-top: 20px;
+            font-size: 14px;
+        }
+        
+        .search-bar {
+			width: 100%;
+			padding: 10px 14px;
+			margin-bottom: 16px;
+			background: rgba(255,255,255,0.08);
+			border: 1px solid rgba(255,255,255,0.12);
+			border-radius: 8px;
+			color: white;
+			font-size: 14px;
+			outline: none;
+		}
+        
+        .search-bar::placeholder {
+			color: rgba(255,255,255,0.4);
+		}
+
+		.search-bar:focus {
+			border-color: rgba(91,155,213,0.6);
+			background: rgba(255,255,255,0.11);
+		}
+    
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <div class="header">
+        <div class="header-left">
+			Smart Lockbox
+            <div class="logo-icon">🛡️</div>
+        </div>
+        <div class="nav-menu">
+            <a class="nav-item active" href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a class="nav-item" href="{{ url_for('bookingSlot') }}">Booking</a>
+        </div>
+        <div class="username">
+			<div class="user-chip">
+                <div class="user-avatar">{{ user.name[0].upper() }}</div>
+                {{ user.name }}
+            </div>
+			<a class="nav-logout" href="{{ url_for('logout_route') }}">Logout</a>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="block">
+            <div class="block-title">Live Access Log</div>
+			<input class="search-bar" placeholder="Search by userid, Timestamp, Method" />
+            <table>
+                <tr>
+					<th>userid</th>
+                    <th>Timestamp</th>
+                    <th>Method</th>
+                    <th>Status</th>
+                </tr>
+
+                {% for entry in access_logs %}
+                <tr>
+					<td>{{ entry.userid }}</td>
+                    <td>{{ entry.timestamp }}</td>
+                    <td><span class="label">{{ entry.method }}</span></td>
+                    <td>
+                        {% if entry.success %}
+                            <span class="label label-granted">granted</span>
+                        {% else %}
+                            <span class="label label-denied">denied</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+                {% if access_logs|length == 0 %}
+                <tr><td colspan="4" class="empty-msg">No access logs yet.</td></tr>
+                {% endif %}
+            </table>
+
+        </div>
+
+    </div>
+</body>
+</html>

@@ -1,0 +1,6 @@
+firebase_key.json
+safety_box.db
+*.png
+__pycache__/
+*.pyc
+lockbox-env/

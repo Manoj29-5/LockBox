@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Smart Lockbox - Book Slot</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: #0f1a2c;
+            font-family: Arial, sans-serif;
+            color: white;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* HEADER */
+        .header {
+            background: #0e1b2d;
+            height: 60px;
+            flex-shrink: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 24px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .logo-icon {
+            width: 36px; height: 36px;
+            background: #2f4c82;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px;
+        }
+        .nav-menu, .username {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            font-size: 14px;
+        }
+        .nav-item {
+            color: #d7d7d7;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .nav-item:hover { opacity: 0.7; }
+        .nav-item.active { color: white; border-bottom: 2px solid #5b9bd5; }
+        .nav-logout {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            background: #a62e2e;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+        .nav-logout:hover { background: #c0392b; }
+		
+		/* FLASH */
+        .flash-bar {
+            flex-shrink: 0;
+            padding: 8px 24px;
+        }
+        .flash {
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+        .success { background: #1a3f2a; border-left: 3px solid #2ecc71; }
+        .error   { background: #5a1d1d; border-left: 3px solid #e74c3c; }
+        .info    { background: #1a3a4f; border-left: 3px solid #3498db; }
+        .warning { background: #4f3a1a; border-left: 3px solid #f39c12; }
+ 
+
+        /* MAIN LAYOUT */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            padding: 16px 24px 0;
+        }
+
+        .page-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            flex-shrink: 0;
+        }
+
+        /* TWO COLUMN LAYOUT */
+        .columns {
+            flex: 1;
+            display: flex;
+            gap: 16px;
+            overflow: hidden;
+        }
+
+        /* LEFT — AUTH METHOD */
+        .col-left {
+            width: 18%;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: rgba(255,255,255,0.04);
+            border: 1.5px solid rgba(91,155,213,0.35);
+            border-radius: 14px;
+            padding: 14px;
+        }
+
+        .col-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.6;
+            margin-bottom: 4px;
+        }
+
+        .method-block {
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 20px 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            flex: 1;
+        }
+        .method-block:hover {
+            border-color: #5b9bd5;
+            background: rgba(91,155,213,0.1);
+        }
+        .method-block.selected {
+            border-color: #5b9bd5;
+            background: rgba(91,155,213,0.15);
+        }
+        .method-block input[type="radio"] {
+            position: absolute; opacity: 0; width: 0; height: 0;
+        }
+        .method-icon { font-size: 32px; margin-bottom: 8px; }
+        .method-name { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+        .method-desc { font-size: 11px; opacity: 0.6; }
+        .method-check {
+            position: absolute;
+            top: 8px; right: 8px;
+            width: 18px; height: 18px;
+            background: #5b9bd5;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+        }
+        .method-block.selected .method-check { display: flex; }
+
+        /* RIGHT — TIME SLOTS */
+        .col-right {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: rgba(255,255,255,0.04);
+            border: 1.5px solid rgba(91,155,213,0.35);
+            border-radius: 14px;
+            padding: 14px;
+        }
+      
+       
+        .slots-grid {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+            overflow: hidden;
+            overflow-y: auto;
+            align-content: start;
+        }
+
+        .slot-block {
+			width: 14em;
+			height: 11rem;
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.15s;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            aspect-ratio: 1 / 1;
+        }
+        .slot-block:hover {
+            border-color: #5b9bd5;
+            background: rgba(91,155,213,0.1);
+        }
+        .slot-block.selected {
+            border-color: #5b9bd5;
+            background: rgba(91,155,213,0.2);
+        }
+        .slot-block input[type="checkbox"] {
+            position: absolute; opacity: 0; width: 0; height: 0;
+        }
+        .slot-time { font-size: 12px; font-weight: 600; }
+        .slot-period { font-size: 10px; opacity: 0.6; margin-top: 2px; }
+        .slot-check {
+            position: absolute;
+            top: 4px; right: 4px;
+            width: 14px; height: 14px;
+            background: #5b9bd5;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 8px;
+        }
+        .slot-block.selected .slot-check { display: flex; }
+
+        /* FOOTER — NEXT BUTTON */
+        .footer {
+			display: flex;
+			flex-direction: column;
+            flex-shrink: 0;
+            padding: 12px 0 16px;
+            align-items: end;
+        }
+
+        .next-btn {
+			justify-content: end;
+            width: 20%;
+            padding: 14px;
+            background: #2f4c82;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .next-btn:hover { background: #3a5fa0; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="header-left">
+			Smart Lockbox
+            <div class="logo-icon">🛡️</div>
+        </div>
+        <div class="nav-menu">
+            <a class="nav-item" href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a class="nav-item active" href="{{ url_for('bookingSlot') }}">Booking</a>
+        </div>
+        <div class="username">
+			<div class="user-chip">
+                <div class="user-avatar">{{ user.name[0].upper() }}</div>
+                {{ user.name }}
+            </div>
+			<a class="nav-logout" href="{{ url_for('logout_route') }}">Logout</a>
+        </div>
+    </div>
+
+	{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-bar">
+        {% for category, msg in messages %}
+        <div class="flash {{ category }}">{{ msg }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+    
+    <form action="{{ url_for('bookingSlot') }}" method="POST" style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
+        <div class="main">
+            <div class="page-title">Book Your Access — {{ user.name }}</div>
+
+            <div class="columns">
+                <div class="col-left">
+                    <div class="col-label">Authentication Method</div>
+
+                    <div class="method-block" id="rfid-block" onclick="selectMethod(this.querySelector('input'))">
+                        <input type="radio" name="method" value="RFID" onchange="selectMethod(this)">
+                        <div class="method-check">✓</div>
+                        <div class="method-icon">📡</div>
+                        <div class="method-name">RFID</div>
+                        <div class="method-desc">Tap your card</div>
+                    </div>
+
+                    <div class="method-block" id="pin-block" onclick="selectMethod(this.querySelector('input'))">
+                        <input type="radio" name="method" value="PIN" onchange="selectMethod(this)">
+                        <div class="method-check">✓</div>
+                        <div class="method-icon">🔢</div>
+                        <div class="method-name">PIN</div>
+                        <div class="method-desc">Enter your PIN</div>
+                    </div>
+                </div>
+
+                <div class="col-right">
+                    <div class="col-label">Select Time Slots (multiple allowed)</div>
+                    
+					<div style="margin-bottom: 10px; display: flex; align-items: center; gap: 10px;">
+                        <label style="font-size: 12px; opacity: 0.6; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">Date</label>
+                        <input type="date" name="booking_date" id="booking_date"
+                            min="{{ today }}"
+                            max = "{{max_date}}"
+                            value="{{ today }}"
+							style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+								   border-radius: 6px; color: white; padding: 6px 10px; font-size: 13px; outline: none;">
+                    </div>
+                    
+                    <div class="slots-grid">
+                        <div class="slot-block" onclick="toggleSlot(this)">
+                            <input type="checkbox" name="selected_slots" value="9:00">
+                            <div class="slot-check">✓</div>
+                            <div class="slot-time">9:00–9:30</div>
+                            <div class="slot-period">AM</div>
+                        </div>
+                        <div class="slot-block" onclick="toggleSlot(this)">
+                            <input type="checkbox" name="selected_slots" value="9:30">
+                            <div class="slot-check">✓</div>
+                            <div class="slot-time">9:30–10:00</div>
+                            <div class="slot-period">AM</div>
+                        </div>
+                        <div class="slot-block" onclick="toggleSlot(this)">
+                            <input type="checkbox" name="selected_slots" value="10:00">
+                            <div class="slot-check">✓</div>
+                            <div class="slot-time">10:00–10:30</div>
+                            <div class="slot-period">AM</div>
+                        </div>
+                        <div class="slot-block" onclick="toggleSlot(this)">
+                            <input type="checkbox" name="selected_slots" value="10:30">
+                            <div class="slot-check">✓</div>
+                            <div class="slot-time">10:30–11:00</div>
+                            <div class="slot-period">AM</div>
+                        </div>
+                        <div class="slot-block" onclick="toggleSlot(this)">
+                            <input type="checkbox" name="selected_slots" value="11:00">
+                            <div class="slot-check">✓</div>
+                            <div class="slot-time">11:00–11:30</div>
+                            <div class="slot-period">AM</div>
+                        </div>
+                        <div class="slot-block" onclick="toggleSlot(this)">
+                            <input type="checkbox" name="selected_slots" value="11:30">
+                            <div class="slot-check">✓</div>
+                            <div class="slot-time">11:30–12:00</div>
+                            <div class="slot-period">AM</div>
+                        </div>
+                        <div class="slot-block" onclick="toggleSlot(this)">
+                            <input type="checkbox" name="selected_slots" value="12:00">
+                            <div class="slot-check">✓</div>
+                            <div class="slot-time">12:00–12:30</div>
+                            <div class="slot-period">PM</div>
+                        </div>
+                        <div class="slot-block" onclick="toggleSlot(this)">
+                            <input type="checkbox" name="selected_slots" value="12:30">
+                            <div class="slot-check">✓</div>
+                            <div class="slot-time">12:30–1:00</div>
+                            <div class="slot-period">PM</div>
+                        </div>
+                        <div class="slot-block" onclick="toggleSlot(this)">
+                            <input type="checkbox" name="selected_slots" value="13:00">
+                            <div class="slot-check">✓</div>
+                            <div class="slot-time">1:00–1:30</div>
+                            <div class="slot-period">PM</div>
+                        </div>
+                        <div class="slot-block" onclick="toggleSlot(this)">
+                            <input type="checkbox" name="selected_slots" value="13:30">
+                            <div class="slot-check">✓</div>
+                            <div class="slot-time">1:30–2:00</div>
+                            <div class="slot-period">PM</div>
+                        </div>
+                        <div class="slot-block" onclick="toggleSlot(this)">
+                            <input type="checkbox" name="selected_slots" value="14:00">
+                            <div class="slot-check">✓</div>
+                            <div class="slot-time">2:00–2:30</div>
+                            <div class="slot-period">PM</div>
+                        </div>
+                        <div class="slot-block" onclick="toggleSlot(this)">
+                            <input type="checkbox" name="selected_slots" value="14:30">
+                            <div class="slot-check">✓</div>
+                            <div class="slot-time">2:30–3:00</div>
+                            <div class="slot-period">PM</div>
+                        </div>
+                        <div class="slot-block" onclick="toggleSlot(this)">
+                            <input type="checkbox" name="selected_slots" value="15:00">
+                            <div class="slot-check">✓</div>
+                            <div class="slot-time">3:00–3:30</div>
+                            <div class="slot-period">PM</div>
+                        </div>
+                        <div class="slot-block" onclick="toggleSlot(this)">
+                            <input type="checkbox" name="selected_slots" value="15:30">
+                            <div class="slot-check">✓</div>
+                            <div class="slot-time">3:30–4:00</div>
+                            <div class="slot-period">PM</div>
+                        </div>
+                        <div class="slot-block" onclick="toggleSlot(this)">
+                            <input type="checkbox" name="selected_slots" value="16:00">
+                            <div class="slot-check">✓</div>
+                            <div class="slot-time">4:00–4:30</div>
+                            <div class="slot-period">PM</div>
+                        </div>
+                        <div class="slot-block" onclick="toggleSlot(this)">
+                            <input type="checkbox" name="selected_slots" value="16:30">
+                            <div class="slot-check">✓</div>
+                            <div class="slot-time">4:30–5:00</div>
+                            <div class="slot-period">PM</div>
+                        </div>
+                        <div class="slot-block" onclick="toggleSlot(this)">
+                            <input type="checkbox" name="selected_slots" value="17:00">
+                            <div class="slot-check">✓</div>
+                            <div class="slot-time">5:00–5:30</div>
+                            <div class="slot-period">PM</div>
+                        </div>
+                        <div class="slot-block" onclick="toggleSlot(this)">
+                            <input type="checkbox" name="selected_slots" value="17:30">
+                            <div class="slot-check">✓</div>
+                            <div class="slot-time">5:30–6:00</div>
+                            <div class="slot-period">PM</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="footer">
+                <button type="submit" class="next-btn">Next →</button>
+            </div>
+
+        </div>
+    </form>
+
+    <script>
+		const bookedKeys = {{ booked_keys | tojson }};
+        const today = "{{ today }}";
+        
+        function selectMethod(radio) {
+            document.querySelectorAll('.method-block').forEach(b => b.classList.remove('selected'));
+            radio.checked = true; 
+            radio.closest('.method-block').classList.add('selected');
+        }
+
+        function toggleSlot(div) {
+			if (div.classList.contains('booked')) return;
+            div.classList.toggle('selected');
+            const checkbox = div.querySelector('input[type="checkbox"]');
+            checkbox.checked = div.classList.contains('selected');
+        }
+        
+        
+        function refreshSlotStates() {
+            const selectedDate = document.getElementById('booking_date').value;
+            const now = new Date();
+ 
+            document.querySelectorAll('.slot-block').forEach(div => {
+                const checkbox = div.querySelector('input[type="checkbox"]');
+                const parts = checkbox.value.split(':');
+                const paddedHour = parts[0].padStart(2, '0');
+                const paddedMin  = parts[1].padStart(2, '0');
+                const key = selectedDate + '|' + paddedHour + ':' + paddedMin;
+                const slotEndMin  = parseInt(parts[1]) + 30;
+                const slotEndHour = parseInt(parts[0]) + Math.floor(slotEndMin / 60);
+                const slotEnd = new Date(selectedDate + 'T' + String(slotEndHour).padStart(2, '0') + ':' + String(slotEndMin % 60).padStart(2, '0') + ':00');
+				const isPast = (selectedDate === today) && (slotEnd <= now);
+                const isBooked = bookedKeys.includes(key);
+ 
+                if (isPast || isBooked) {
+                    div.classList.add('booked');
+                    div.classList.remove('selected');
+                    checkbox.checked = false;
+                    checkbox.disabled = true;
+                } else {
+                    div.classList.remove('booked');
+                    checkbox.disabled = false;
+                }
+            });
+        }
+ 
+        
+        document.getElementById('booking_date').addEventListener('change', refreshSlotStates);
+        refreshSlotStates();
+    </script>
+
+</body>
+</html>

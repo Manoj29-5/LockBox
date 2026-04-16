@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Smart Lockbox - Booking Summary</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: #0f1a2c;
+            font-family: Arial, sans-serif;
+            color: white;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .header {
+            background: #0e1b2d;
+            height: 60px;
+            flex-shrink: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 24px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .logo-icon {
+            width: 36px; height: 36px;
+            background: #2f4c82;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px;
+        }
+        .nav-menu, .username {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            font-size: 14px;
+        }
+        .nav-item {
+            color: #d7d7d7;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .nav-item:hover { opacity: 0.7; }
+        .nav-item.active { color: white; border-bottom: 2px solid #5b9bd5; }
+        .nav-logout {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            background: #a62e2e;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+        .nav-logout:hover { background: #c0392b; }
+
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.06);
+            border-radius: 16px;
+            padding: 36px;
+            width: 100%;
+            max-width: 480px;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .card-sub {
+            font-size: 13px;
+            opacity: 0.6;
+            margin-bottom: 24px;
+        }
+        
+       
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            font-size: 14px;
+        }
+
+        .summary-label {
+            opacity: 0.6;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 1px;
+            margin-top: 2px;
+        }
+
+        .summary-value {
+            text-align: right;
+            font-weight: 600;
+        }
+
+        .slot-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: flex-end;
+            max-width: 280px;
+        }
+
+        .slot-tag {
+            background: rgba(91,155,213,0.2);
+            border: 1px solid rgba(91,155,213,0.4);
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            color: #5b9bd5;
+        }
+
+        .method-badge {
+            background: #2f4c82;
+            padding: 4px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .btn-back {
+            flex: 1;
+            padding: 13px;
+            background: rgba(255,255,255,0.08);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+        }
+        .btn-back:hover { background: rgba(255,255,255,0.13); }
+
+        .btn-confirm {
+            flex: 2;
+            padding: 13px;
+            background: #2f4c82;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-confirm:hover { background: #3a5fa0; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="header-left">
+			Smart Lockbox
+            <div class="logo-icon">🛡️</div>
+        </div>
+        <div class="nav-menu">
+            <a class="nav-item" href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a class="nav-item active" href="{{ url_for('bookingSlot') }}">Booking</a>
+        </div>
+        <div class="username">
+			<div class="user-chip">
+                <div class="user-avatar">{{ user.name[0].upper() }}</div>
+                {{ user.name }}
+            </div>
+			<a class="nav-logout" href="{{ url_for('logout_route') }}">Logout</a>
+        </div>
+    </div>
+    
+    <div class="main">
+        <div class="card">
+            <div class="card-title">Booking Summary</div>
+            <div class="card-sub">Please review your selection before confirming.</div>
+
+            <div class="summary-row">
+                <div class="summary-label">Userid</div>
+                <div class="summary-value">{{ user.user_id }}</div>
+            </div>
+
+            <div class="summary-row">
+                <div class="summary-label">Auth Method</div>
+                <div class="summary-value">
+                    <span class="method-badge">{{ method }}</span>
+                    {% if auth %}
+                    <div style="margin-top: 6px; font-size: 13px; opacity: 0.75;">PIN: <strong>{{ auth }}</strong></div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="summary-row">
+				<div class="summary-label">Booking_date</div>
+                <div class="summary-value">{{ booking_date }}</div>
+            </div>
+            <div class="summary-row">
+                <div class="summary-label">Time Slots</div>
+                <div class="summary-value">
+                    <div class="slot-tags">
+                        {% for slot in slot_display %}
+                        <span class="slot-tag">{{ slot }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <form action="{{ url_for('bookingSummary') }}" method="POST">
+                <div class="btn-row">
+                    <a href="{{ url_for('bookingSlot') }}" class="btn-back">previous</a>
+                    <button type="submit" class="btn-confirm">Confirm Booking Slots</button>
+                </div>
+            </form>
+        </div>
+    </div>
+	
+</body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "210069617391",
+    "firebase_url": "https://lockbox-f7759-default-rtdb.firebaseio.com",
+    "project_id": "lockbox-f7759",
+    "storage_bucket": "lockbox-f7759.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:210069617391:android:554fbb5a2bd2285198b91a",
+        "android_client_info": {
+          "package_name": "com.example.lockbox_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAekHd5eyPLVHuXD3mumGFz9pZ17gQ2YJI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

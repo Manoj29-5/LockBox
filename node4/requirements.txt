@@ -1,0 +1,5 @@
+paho-mqtt
+mfrc522
+sense-hat
+pigpio
+RPi.GPIO
